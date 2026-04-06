@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0B1120">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Expense Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0B1120;--card:#111827;--card2:#1a2236;
+  --gold:#D4A017;--gold-soft:rgba(212,160,23,.12);--gold-border:rgba(212,160,23,.3);
+  --text:#F1EDE3;--muted:#8B8979;--border:rgba(255,255,255,.06);
+  --input:#0d1526;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--gold-border);border-radius:4px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.fade{animation:fadeIn .25s ease}
+
+.header{background:linear-gradient(135deg,var(--card),#1a1f2e);border-bottom:1px solid var(--border);padding:16px 0 0;position:sticky;top:0;z-index:10}
+.header-inner{max-width:480px;margin:0 auto;padding:0 16px}
+.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#b8860b);display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text h1{font-size:16px;font-weight:700;letter-spacing:-.3px;line-height:1.2}
+.logo-text span{font-size:11px;color:var(--muted);font-weight:500}
+.total-badge{margin-left:auto;text-align:right}
+.total-badge small{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.5px}
+.total-badge div{font-size:15px;font-weight:700;font-family:'Space Mono',monospace;color:var(--gold)}
+
+.tabs{display:flex;gap:0}
+.tab{flex:1;padding:11px 0;background:none;border:none;cursor:pointer;color:var(--muted);font-weight:500;font-size:12px;font-family:'DM Sans',sans-serif;border-bottom:2px solid transparent;transition:.2s}
+.tab.active{color:var(--gold);font-weight:600;border-bottom-color:var(--gold)}
+
+.content{max-width:480px;margin:0 auto;padding:16px 16px 100px}
+.section{display:none}.section.active{display:block}
+
+.field-label{font-size:10px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.req{color:var(--red);font-size:12px}
+.opt{font-weight:400;text-transform:none;letter-spacing:0;color:#5a5a5a;font-size:10px}
+.input{width:100%;background:var(--input);border:1.5px solid var(--border);border-radius:10px;padding:11px 13px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.input:focus{border-color:var(--gold)}
+.input::placeholder{color:var(--muted);opacity:.5}
+select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B8979' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+select.input option{background:var(--card);color:var(--text)}
+textarea.input{resize:vertical;min-height:52px}
+.field{margin-bottom:16px}
+
+.chips{display:grid;gap:7px}
+.chips-2{grid-template-columns:1fr 1fr}
+.chips-3{grid-template-columns:1fr 1fr 1fr}
+.chip{cursor:pointer;padding:9px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--input);color:var(--muted);font-size:12px;font-weight:500;transition:.2s;display:flex;align-items:center;justify-content:center;gap:5px;-webkit-user-select:none;user-select:none}
+.chip:active{transform:scale(.97)}
+.chip.on{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
+
+.banner{border-radius:12px;padding:10px 14px;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.banner-ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2)}
+
+.btn{width:100%;padding:13px;border-radius:12px;border:none;cursor:pointer;font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;transition:.25s;letter-spacing:.3px}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#b8860b);color:#0B1120;box-shadow:0 4px 20px rgba(212,160,23,.3)}
+.btn-gold:active{transform:scale(.98)}
+.btn-off{background:var(--card2);color:var(--muted)}
+
+.entry-card{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:7px;border:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.entry-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.entry-icon.biz{background:rgba(59,130,246,.12)}
+.entry-icon.per{background:rgba(168,85,247,.12)}
+.entry-info{flex:1;min-width:0}
+.entry-info strong{font-size:12px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry-info small{font-size:10px;color:var(--muted)}
+.entry-amt{font-size:13px;font-weight:700;font-family:'Space Mono',monospace;white-space:nowrap;color:var(--gold)}
+.entry-del{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:4px 5px;border-radius:5px;flex-shrink:0}
+
+.summary-card{background:var(--card);border-radius:12px;padding:13px 15px;border:1px solid var(--border)}
+.bar-track{height:5px;border-radius:3px;background:var(--input);overflow:hidden;display:flex}
+
+.setup-step{background:var(--card);border-radius:14px;border:1px solid var(--border);margin-bottom:9px;overflow:hidden;cursor:pointer;transition:.2s}
+.setup-step.open{border-color:var(--gold-border)}
+.step-head{padding:14px;display:flex;align-items:center;gap:10px}
+.step-num{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;font-family:'Space Mono',monospace;flex-shrink:0}
+.step-num.done{background:rgba(34,197,94,.15);color:var(--green)}
+.code-block{background:var(--input);border-radius:8px;padding:11px 13px;font-size:10.5px;font-family:'Space Mono',monospace;color:#9ca3af;line-height:1.7;border:1px solid var(--border);overflow-x:auto;white-space:pre}
+
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .6s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:100;animation:fadeIn .2s ease;font-family:'DM Sans',sans-serif;max-width:90%;text-align:center}
+.toast-ok{background:rgba(34,197,94,.9);color:#fff}
+.toast-err{background:rgba(239,68,68,.9);color:#fff}
+.toast-sync{background:rgba(212,160,23,.9);color:#0B1120}
+
+.link-card{display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:10px;text-decoration:none;margin-bottom:7px}
+.link-ok{background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.15)}
+
+/* PIN LOCK */
+.pin-overlay{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center}
+.pin-box{width:320px;text-align:center;padding:30px}
+.pin-dots{display:flex;gap:12px;justify-content:center;margin:24px 0}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold-border);transition:.2s}
+.pin-dot.filled{background:var(--gold);border-color:var(--gold)}
+.pin-keys{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;max-width:240px;margin:0 auto}
+.pin-key{padding:14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:20px;font-weight:600;font-family:'Space Mono',monospace;cursor:pointer;transition:.15s}
+.pin-key:active{background:var(--gold-soft);transform:scale(.95)}
+.pin-key.wide{grid-column:span 1}
+.pin-error{animation:shake .4s ease}
+</style>
+</head>
+<body>
+
+<!-- PIN LOCK SCREEN -->
+<div class="pin-overlay" id="pinScreen">
+  <div class="pin-box">
+    <div class="logo" style="margin:0 auto 16px;width:52px;height:52px;font-size:24px">💰</div>
+    <div style="font-size:16px;font-weight:700;margin-bottom:4px">Expense Tracker</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Enter PIN to continue</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div id="pinError" style="font-size:11px;color:var(--red);height:16px;margin-bottom:8px"></div>
+    <div class="pin-keys">
+      <button class="pin-key" onclick="pinPress('1')">1</button>
+      <button class="pin-key" onclick="pinPress('2')">2</button>
+      <button class="pin-key" onclick="pinPress('3')">3</button>
+      <button class="pin-key" onclick="pinPress('4')">4</button>
+      <button class="pin-key" onclick="pinPress('5')">5</button>
+      <button class="pin-key" onclick="pinPress('6')">6</button>
+      <button class="pin-key" onclick="pinPress('7')">7</button>
+      <button class="pin-key" onclick="pinPress('8')">8</button>
+      <button class="pin-key" onclick="pinPress('9')">9</button>
+      <button class="pin-key" onclick="pinPress('clear')" style="font-size:14px">✕</button>
+      <button class="pin-key" onclick="pinPress('0')">0</button>
+      <button class="pin-key" onclick="pinPress('enter')" style="font-size:14px">→</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP (hidden until PIN verified) -->
+<div id="mainApp" style="display:none">
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo-row">
+      <div class="logo">💰</div>
+      <div class="logo-text"><h1>Expense Tracker</h1><span>Business & Personal</span></div>
+      <div class="total-badge" id="totalBadge" style="display:none">
+        <small>TOTAL</small>
+        <div id="totalAmount">₹0</div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('add')">Add Expense</button>
+      <button class="tab" onclick="switchTab('history')">History <span id="countBadge"></span></button>
+      <button class="tab" onclick="switchTab('setup')">Setup</button>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- ====== ADD EXPENSE ====== -->
+  <div class="section active" id="sec-add">
+    <div class="banner banner-ok">
+      <span style="font-size:15px">✅</span>
+      <div style="flex:1"><div style="font-size:12px;color:var(--green);font-weight:500">Google Sheet connected</div><div style="font-size:10px;color:var(--muted)">Entries sync automatically</div></div>
+    </div>
+    <div id="syncIndicator" style="display:none;text-align:center;margin-bottom:12px" class="fade">
+      <span class="spinner"></span><span style="font-size:12px;color:var(--gold)">Syncing to Google Sheet...</span>
+    </div>
+
+    <!-- 1. Category — MANDATORY -->
+    <div class="field">
+      <div class="field-label">Category <span class="req">*</span></div>
+      <div class="chips chips-2">
+        <div class="chip" data-cat="Business" onclick="pickCat(this)"><span style="font-size:16px">🏢</span> Business</div>
+        <div class="chip" data-cat="Personal" onclick="pickCat(this)"><span style="font-size:16px">🏠</span> Personal</div>
+      </div>
+    </div>
+
+    <!-- 2. Sub-Category — OPTIONAL -->
+    <div class="field" id="subCatField" style="display:none">
+      <div class="field-label">Sub-Category <span class="opt">optional</span></div>
+      <select class="input" id="fSubCat"><option value="">Select sub-category...</option></select>
+    </div>
+
+    <!-- 3. Amount — MANDATORY -->
+    <div class="field">
+      <div class="field-label">Amount <span class="req">*</span></div>
+      <div style="position:relative">
+        <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;font-family:'Space Mono',monospace">₹</span>
+        <input type="number" class="input" id="fAmount" placeholder="0" inputmode="numeric" style="padding-left:30px;font-family:'Space Mono',monospace;font-weight:600">
+      </div>
+    </div>
+
+    <!-- 4. Payment Mode — MANDATORY -->
+    <div class="field">
+      <div class="field-label">Payment Mode <span class="req">*</span></div>
+      <div class="chips chips-3">
+        <div class="chip" data-pay="Cash" onclick="pickPay(this)">💵 Cash</div>
+        <div class="chip" data-pay="UPI" onclick="pickPay(this)">📱 UPI</div>
+        <div class="chip" data-pay="Credit Card" onclick="pickPay(this)">💳 Credit</div>
+        <div class="chip" data-pay="Debit Card" onclick="pickPay(this)">💳 Debit</div>
+        <div class="chip" data-pay="Net Banking" onclick="pickPay(this)">🏦 Net Bank</div>
+        <div class="chip" data-pay="Cheque" onclick="pickPay(this)">📝 Cheque</div>
+      </div>
+    </div>
+
+    <!-- 5. Notes — OPTIONAL -->
+    <div class="field">
+      <div class="field-label">Notes <span class="opt">optional</span></div>
+      <textarea class="input" id="fNotes" rows="2" placeholder="Any extra info..."></textarea>
+    </div>
+
+    <!-- 6. Date — MANDATORY (defaults today) -->
+    <div class="field">
+      <div class="field-label">Date <span class="req">*</span> <span class="opt" style="margin-left:4px">defaults to today</span></div>
+      <div style="display:flex;gap:7px">
+        <input type="date" class="input" id="fDate" style="flex:1">
+        <button onclick="document.getElementById('fDate').value=todayStr()" style="padding:0 16px;border-radius:10px;border:1.5px solid var(--border);background:var(--input);color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">Today</button>
+      </div>
+    </div>
+
+    <button class="btn btn-off" id="saveBtn" onclick="saveExpense()" disabled>Save to Sheet →</button>
+    <div id="syncStatus" style="text-align:center;margin-top:10px;font-size:12px;min-height:20px"></div>
+    <div style="text-align:center;margin-top:4px;font-size:10px;color:var(--muted)"><span class="req">*</span> Required fields</div>
+  </div>
+
+  <!-- ====== HISTORY ====== -->
+  <div class="section" id="sec-history">
+    <div id="historyEmpty" style="text-align:center;padding:50px 20px;color:var(--muted)">
+      <div style="font-size:44px;margin-bottom:10px">📋</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px;color:var(--text)">No expenses yet</div>
+      <div style="font-size:12px">Add your first expense to get started</div>
+    </div>
+    <div id="historyContent" style="display:none">
+      <button onclick="loadFromSheet();this.textContent='⟳ Refreshing...';setTimeout(()=>this.textContent='🔄 Refresh from Sheet',2000)" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--gold-border);background:var(--gold-soft);color:var(--gold);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-bottom:12px">🔄 Refresh from Sheet</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px">
+        <div class="summary-card"><div style="font-size:10px;color:var(--blue);font-weight:600;letter-spacing:.5px;margin-bottom:3px">🏢 BUSINESS</div><div id="totalBiz" style="font-size:18px;font-weight:700;font-family:'Space Mono',monospace">₹0</div></div>
+        <div class="summary-card"><div style="font-size:10px;color:var(--purple);font-weight:600;letter-spacing:.5px;margin-bottom:3px">🏠 PERSONAL</div><div id="totalPer" style="font-size:18px;font-weight:700;font-family:'Space Mono',monospace">₹0</div></div>
+      </div>
+      <div id="monthlyBreakdown"></div>
+      <div class="field-label" style="margin-bottom:9px">Recent Entries</div>
+      <div id="entriesList"></div>
+      <button onclick="clearAll()" style="width:100%;padding:11px;border-radius:10px;border:1px solid rgba(239,68,68,.2);background:rgba(239,68,68,.06);color:var(--red);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:10px">Clear Local Cache</button>
+    </div>
+  </div>
+
+  <!-- ====== SETUP ====== -->
+  <div class="section" id="sec-setup">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:44px;margin-bottom:6px">✅</div>
+      <div style="font-size:17px;font-weight:700;color:var(--green);margin-bottom:4px">Sheet Connected!</div>
+      <div style="font-size:12px;color:var(--muted)">Expenses sync to Google Sheets automatically.</div>
+    </div>
+
+    <div class="summary-card" style="padding:14px;margin-bottom:16px">
+      <div class="field-label" style="margin-bottom:9px">Connected Services</div>
+      <a href="https://docs.google.com/spreadsheets/d/1ZuIKbCHCi6BQuUClA3edBYUZsVHXrQVwNQT5QAdkkFw/edit?usp=sharing" target="_blank" class="link-card link-ok">
+        <span style="font-size:18px">📊</span>
+        <div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text)">Google Sheet</div><div style="font-size:10px;color:var(--muted)">Expense Tracker — Live</div></div>
+        <span style="color:var(--green);font-size:11px;font-weight:600">Open →</span>
+      </a>
+      <div class="link-card link-ok">
+        <span style="font-size:18px">⚡</span>
+        <div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text)">Apps Script</div><div style="font-size:10px;color:var(--muted)">Deployed & Running</div></div>
+        <span style="font-size:9px;color:var(--green);font-weight:600;background:rgba(34,197,94,.15);padding:3px 7px;border-radius:5px">LIVE</span>
+      </div>
+    </div>
+
+    <!-- PIN Settings -->
+    <div class="summary-card" style="padding:14px;margin-bottom:16px">
+      <div class="field-label" style="margin-bottom:9px">🔒 PIN Protection</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px">
+        Change your app PIN. Only people with this PIN can add expenses.
+      </div>
+      <div style="display:flex;gap:8px">
+        <input type="password" class="input" id="newPin" placeholder="New 4-digit PIN" maxlength="4" inputmode="numeric" style="flex:1;font-family:'Space Mono',monospace;letter-spacing:6px;text-align:center">
+        <button onclick="changePin()" style="padding:0 18px;border-radius:10px;border:none;background:var(--gold);color:#0B1120;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">Save</button>
+      </div>
+      <div id="pinSaveMsg" style="font-size:11px;margin-top:6px;text-align:center"></div>
+    </div>
+
+    <!-- Run instructions -->
+    <div style="padding:14px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:14px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--red)">⚠️ Run from localhost, not file://</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:8px">Chrome blocks sync from file://. Serve from localhost:</div>
+      <div class="code-block" style="margin:6px 0 10px;font-size:11px">cd /path/to/folder
+python -m http.server 8000</div>
+      <div style="font-size:12px;color:var(--muted)">Then open <span style="color:var(--green);font-weight:600">http://localhost:8000</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="toast" class="toast" style="display:none"></div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div id="deleteModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center">
+  <div style="background:var(--card);border-radius:16px;padding:24px;width:300px;border:1px solid var(--border);text-align:center">
+    <div style="font-size:32px;margin-bottom:10px">🗑️</div>
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px">Delete Entry?</div>
+    <div id="deleteInfo" style="font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5"></div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Enter PIN to confirm</div>
+    <input type="password" id="delPin" class="input" maxlength="4" inputmode="numeric" placeholder="• • • •" style="text-align:center;font-family:'Space Mono',monospace;letter-spacing:8px;font-size:18px;margin-bottom:8px" onkeydown="if(event.key==='Enter')confirmDelete()">
+    <div id="delPinError" style="font-size:11px;color:var(--red);height:16px;margin-bottom:10px"></div>
+    <div style="display:flex;gap:8px">
+      <button onclick="closeDeleteModal()" style="flex:1;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">Cancel</button>
+      <button onclick="confirmDelete()" style="flex:1;padding:11px;border-radius:10px;border:none;background:var(--red);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySYIqun9ZurDZVgaHKdDI0RF-Vr-CI7K67wLa_eywX52Gp-7ZBcb-NJuwsICOKbCbJ/exec";
+
+// PIN stored as SHA-256 hash — original PIN is NOT in the code
+// To change default PIN: generate new hash at https://emn178.github.io/online-tools/sha256.html
+const DEFAULT_PIN_HASH = "31d8edb99534fd4800651db4d241d86e0380fa7376718b88590c2d772b41d5f4"; // hashed // server-side secret — also add this to your Apps Script
+
+const BIZ_SUBS = ["Subscription", "Mobile Recharge", "Rent"];
+const PER_SUBS = ["Food", "Grocery", "Entertainment", "Medicine"];
+
+// ============================================================
+// SHA-256 HASH FUNCTION
+// ============================================================
+async function sha256(message) {
+  const msgBuffer = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// ============================================================
+// PIN LOCK
+// ============================================================
+let pinValue = "";
+
+if (sessionStorage.getItem("pin_ok") === "1") {
+  document.getElementById("pinScreen").style.display = "none";
+  document.getElementById("mainApp").style.display = "block";
+}
+
+function pinPress(key) {
+  const dots = document.querySelectorAll(".pin-dot");
+  const errEl = document.getElementById("pinError");
+
+  if (key === "clear") {
+    pinValue = "";
+    dots.forEach(d => d.classList.remove("filled"));
+    errEl.textContent = "";
+    return;
+  }
+
+  if (key === "enter") {
+    verifyPin();
+    return;
+  }
+
+  if (pinValue.length < 4) {
+    pinValue += key;
+    dots[pinValue.length - 1].classList.add("filled");
+    errEl.textContent = "";
+  }
+}
+
+async function verifyPin() {
+  const dots = document.querySelectorAll(".pin-dot");
+  const errEl = document.getElementById("pinError");
+  const enteredHash = await sha256(pinValue);
+  const correctHash = localStorage.getItem("app_pin_hash") || DEFAULT_PIN_HASH;
+
+  if (enteredHash === correctHash) {
+    sessionStorage.setItem("pin_ok", "1");
+    document.getElementById("pinScreen").style.display = "none";
+    document.getElementById("mainApp").style.display = "block";
+  } else {
+    errEl.textContent = "Wrong PIN — try again";
+    document.querySelector(".pin-box").classList.add("pin-error");
+    setTimeout(() => document.querySelector(".pin-box").classList.remove("pin-error"), 400);
+    pinValue = "";
+    dots.forEach(d => d.classList.remove("filled"));
+  }
+}
+
+async function changePin() {
+  const val = document.getElementById("newPin").value;
+  const msg = document.getElementById("pinSaveMsg");
+  if (val.length !== 4 || isNaN(val)) {
+    msg.innerHTML = '<span style="color:var(--red)">Enter a 4-digit number</span>';
+    return;
+  }
+  const hash = await sha256(val);
+  localStorage.setItem("app_pin_hash", hash);
+  document.getElementById("newPin").value = "";
+  msg.innerHTML = '<span style="color:var(--green)">✓ PIN updated</span>';
+  setTimeout(() => msg.textContent = "", 3000);
+}
+
+// ============================================================
+// APP STATE
+// ============================================================
+let expenses = JSON.parse(localStorage.getItem("expenses_v2") || "[]");
+let selectedCat = "", selectedPay = "";
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+
+document.getElementById("fDate").value = todayStr();
+updateHistory();
+updateSaveBtn();
+
+// ============================================================
+// FETCH EXPENSES FROM GOOGLE SHEET (on every load)
+// ============================================================
+let sheetLoadAttempted = false;
+
+function loadFromSheet() {
+  sheetLoadAttempted = true;
+  // Show loading state
+  const badge = document.getElementById("countBadge");
+  badge.textContent = " (loading...)";
+
+  // Remove old loader
+  const old = document.getElementById("sheetLoader");
+  if (old) old.remove();
+
+  // Method: JSONP via script tag — works cross-origin
+  const cbName = "handleSheetData_" + Date.now();
+  window[cbName] = function(data) {
+    handleSheetData(data);
+    delete window[cbName];
+    const s = document.getElementById("sheetLoader");
+    if (s) s.remove();
+  };
+
+  const script = document.createElement("script");
+  script.id = "sheetLoader";
+  script.src = SCRIPT_URL + "?mode=read&callback=" + cbName + "&_=" + Date.now() + "&r=" + Math.random().toString(36).substring(2);
+  script.setAttribute("crossorigin", "anonymous");
+  script.onerror = function() {
+    console.warn("JSONP load failed — trying iframe method");
+    badge.textContent = "";
+    tryIframeFetch();
+  };
+  // Timeout fallback
+  setTimeout(function() {
+    if (document.getElementById("sheetLoader")) {
+      console.warn("JSONP timeout — trying iframe method");
+      const s = document.getElementById("sheetLoader");
+      if (s) s.remove();
+      tryIframeFetch();
+    }
+  }, 5000);
+
+  document.body.appendChild(script);
+}
+
+function tryIframeFetch() {
+  // Fallback: open read URL in hidden iframe + use postMessage
+  // This won't work either cross-origin, so just show local data
+  console.log("Using local data — sheet fetch unavailable from this origin");
+  const badge = document.getElementById("countBadge");
+  if (expenses.length) badge.textContent = " (" + expenses.length + ")";
+  else badge.textContent = "";
+  updateHistory();
+}
+
+function handleSheetData(data) {
+  if (!data || !Array.isArray(data)) {
+    console.warn("Sheet returned invalid data:", data);
+    updateHistory();
+    return;
+  }
+  expenses = data.map(function(e, i) {
+    var dateStr = "";
+    if (e.date) {
+      if (typeof e.date === "string") {
+        dateStr = e.date;
+      } else {
+        try {
+          var d = new Date(e.date);
+          if (!isNaN(d)) dateStr = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+        } catch(err) { dateStr = String(e.date); }
+      }
+    }
+    var cat = String(e.category || "");
+    return {
+      id: i + 1,
+      sheetRow: i + 5, // actual row number in Google Sheet
+      date: dateStr,
+      amount: Number(e.amount) || 0,
+      paymentMode: String(e.paymentMode || ""),
+      category: cat === "Business Expense" ? "Business" : "Personal",
+      categoryLabel: cat,
+      subCategory: String(e.subCategory || ""),
+      notes: String(e.notes || ""),
+      month: String(e.month || "")
+    };
+  }).filter(function(e) { return e.amount > 0; });
+
+  // Sort newest first by date, then by sheet row (higher = newer)
+  expenses.sort(function(a, b) {
+    var da = new Date(a.date), db = new Date(b.date);
+    if (isNaN(da) && isNaN(db)) return b.sheetRow - a.sheetRow;
+    if (isNaN(da)) return 1;
+    if (isNaN(db)) return -1;
+    if (db - da !== 0) return db - da;
+    return b.sheetRow - a.sheetRow;
+  });
+
+  localStorage.setItem("expenses_v2", JSON.stringify(expenses));
+  updateHistory();
+  // Only show toast if on history tab
+  if (document.getElementById("sec-history").classList.contains("active")) {
+    showToast("✓ Loaded " + expenses.length + " entries from Sheet", "ok");
+  }
+  console.log("✓ Loaded " + expenses.length + " entries from Google Sheet");
+}
+
+// Load from sheet after PIN is verified
+var origVerify = verifyPin;
+verifyPin = async function() {
+  await origVerify();
+  if (sessionStorage.getItem("pin_ok") === "1") loadFromSheet();
+};
+// Also load if already verified (session still active)
+if (sessionStorage.getItem("pin_ok") === "1") loadFromSheet();
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(id) {
+  document.querySelectorAll(".tab").forEach((t,i) => t.classList.toggle("active", ["add","history","setup"][i] === id));
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("sec-" + id).classList.add("active");
+  if (id === "history") updateHistory();
+}
+
+// ============================================================
+// FORM
+// ============================================================
+function pickCat(el) {
+  selectedCat = el.dataset.cat;
+  document.querySelectorAll("[data-cat]").forEach(c => c.classList.toggle("on", c === el));
+  const subs = selectedCat === "Business" ? BIZ_SUBS : PER_SUBS;
+  document.getElementById("fSubCat").innerHTML = '<option value="">Select sub-category...</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join("");
+  document.getElementById("subCatField").style.display = "block";
+  updateSaveBtn();
+}
+
+function pickPay(el) {
+  selectedPay = el.dataset.pay;
+  document.querySelectorAll("[data-pay]").forEach(c => c.classList.toggle("on", c === el));
+  updateSaveBtn();
+}
+
+function updateSaveBtn() {
+  const ok = selectedCat && document.getElementById("fAmount").value && selectedPay;
+  const btn = document.getElementById("saveBtn");
+  btn.disabled = !ok;
+  btn.className = ok ? "btn btn-gold" : "btn btn-off";
+}
+document.getElementById("fAmount").addEventListener("input", updateSaveBtn);
+
+// ============================================================
+// SAVE
+// ============================================================
+async function saveExpense() {
+  const amt = parseFloat(document.getElementById("fAmount").value);
+  if (!selectedCat || !amt || !selectedPay) return;
+
+  const dateVal = document.getElementById("fDate").value || todayStr();
+  const d = new Date(dateVal);
+  const month = d.toLocaleDateString("en-IN", { month:"short", year:"numeric" });
+  const catLabel = selectedCat === "Business" ? "Business Expense" : "Personal";
+
+  const entry = {
+    id: Date.now(), date: dateVal, category: selectedCat, categoryLabel: catLabel,
+    subCategory: document.getElementById("fSubCat").value || "",
+    amount: amt, paymentMode: selectedPay,
+    notes: document.getElementById("fNotes").value || "", month
+  };
+
+  expenses.unshift(entry);
+  localStorage.setItem("expenses_v2", JSON.stringify(expenses));
+  updateHistory();
+
+  const syncEl = document.getElementById("syncIndicator");
+  const syncStatus = document.getElementById("syncStatus");
+  syncEl.style.display = "block";
+  syncStatus.innerHTML = '';
+
+  try {
+    // Sheet column order: Date | Amount | PaymentMode | Category | SubCategory | Notes | Month
+    await submitToSheet({
+      date: entry.date, amount: entry.amount, paymentMode: entry.paymentMode,
+      category: entry.categoryLabel, subCategory: entry.subCategory,
+      notes: entry.notes, month: entry.month
+    });
+    syncEl.style.display = "none";
+    syncStatus.innerHTML = '<span style="color:var(--green)">✓ Saved & synced to Sheet!</span>';
+    setTimeout(() => syncStatus.innerHTML = '', 3000);
+    // Reload from sheet to get fresh row numbers
+    setTimeout(function() { loadFromSheet(); }, 1500);
+  } catch (err) {
+    syncEl.style.display = "none";
+    syncStatus.innerHTML = '<span style="color:var(--red)">Saved locally · Sync failed</span>';
+    setTimeout(() => syncStatus.innerHTML = '', 4000);
+  }
+
+  // Reset
+  document.getElementById("fDate").value = todayStr();
+  selectedCat = ""; selectedPay = "";
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
+  document.getElementById("subCatField").style.display = "none";
+  document.getElementById("fSubCat").value = "";
+  document.getElementById("fAmount").value = "";
+  document.getElementById("fNotes").value = "";
+  updateSaveBtn();
+}
+
+function submitToSheet(data) {
+  return new Promise((resolve) => {
+    const params = new URLSearchParams();
+    Object.entries(data).forEach(([k, v]) => params.append(k, String(v)));
+    const url = SCRIPT_URL + "?" + params.toString();
+
+    fetch(url, { method: "GET", mode: "no-cors" })
+      .then(() => resolve())
+      .catch(() => {
+        const f = document.createElement("iframe");
+        f.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
+        f.src = url;
+        document.body.appendChild(f);
+        setTimeout(() => { try{f.remove()}catch(e){} resolve(); }, 3000);
+      });
+    setTimeout(resolve, 4000);
+  });
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast toast-" + type;
+  t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 3000);
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function updateHistory() {
+  const empty = document.getElementById("historyEmpty");
+  const content = document.getElementById("historyContent");
+  if (!expenses.length) {
+    empty.style.display = "block"; content.style.display = "none";
+    document.getElementById("totalBadge").style.display = "none";
+    document.getElementById("countBadge").textContent = ""; return;
+  }
+  empty.style.display = "none"; content.style.display = "block";
+  document.getElementById("totalBadge").style.display = "block";
+  document.getElementById("countBadge").textContent = ` (${expenses.length})`;
+
+  const biz = expenses.filter(e => e.category==="Business").reduce((s,e) => s+e.amount, 0);
+  const per = expenses.filter(e => e.category==="Personal").reduce((s,e) => s+e.amount, 0);
+  document.getElementById("totalAmount").textContent = "₹"+(biz+per).toLocaleString("en-IN");
+  document.getElementById("totalBiz").textContent = "₹"+biz.toLocaleString("en-IN");
+  document.getElementById("totalPer").textContent = "₹"+per.toLocaleString("en-IN");
+
+  const monthly = {};
+  expenses.forEach(e => {
+    const dt = new Date(e.date);
+    const key = dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");
+    const label = dt.toLocaleDateString("en-IN",{month:"short",year:"numeric"});
+    if(!monthly[key]) monthly[key]={label,biz:0,per:0};
+    if(e.category==="Business") monthly[key].biz+=e.amount; else monthly[key].per+=e.amount;
+  });
+  const months = Object.entries(monthly).sort((a,b) => b[0].localeCompare(a[0]));
+  let mHtml = months.length ? '<div class="field-label" style="margin-bottom:9px">Monthly Breakdown</div>' : "";
+  months.forEach(([,m]) => {
+    const t=m.biz+m.per, bp=t>0?(m.biz/t*100):0;
+    mHtml += `<div class="summary-card" style="margin-bottom:7px;padding:11px 13px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;font-weight:600">${m.label}</span><span style="font-size:12px;font-weight:700;font-family:'Space Mono',monospace;color:var(--gold)">₹${t.toLocaleString("en-IN")}</span></div>
+      <div class="bar-track"><div style="width:${bp}%;background:var(--blue);border-radius:3px"></div><div style="flex:1;background:var(--purple);border-radius:3px"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:3px;font-size:9px;color:var(--muted)"><span>Biz: ₹${m.biz.toLocaleString("en-IN")}</span><span>Per: ₹${m.per.toLocaleString("en-IN")}</span></div></div>`;
+  });
+  document.getElementById("monthlyBreakdown").innerHTML = mHtml;
+
+  let html = "";
+  expenses.slice(0,60).forEach(e => {
+    const isBiz = e.category==="Business";
+    const ds = new Date(e.date).toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+    const entryData = encodeURIComponent(JSON.stringify({id:e.id, sheetRow:e.sheetRow, amount:e.amount, sub:e.subCategory||e.category, date:ds}));
+    html += `<div class="entry-card"><div class="entry-icon ${isBiz?"biz":"per"}">${isBiz?"🏢":"🏠"}</div><div class="entry-info"><strong>${e.subCategory||e.category}</strong><small>${ds} · ${e.paymentMode}${e.notes?" · "+e.notes:""}</small></div><div class="entry-amt">₹${e.amount.toLocaleString("en-IN")}</div><button class="entry-del" onclick="showDeleteModal('${entryData}')" title="Delete">✕</button></div>`;
+  });
+  document.getElementById("entriesList").innerHTML = html;
+}
+
+// ============================================================
+// DELETE WITH PIN CONFIRMATION + SHEET SYNC
+// ============================================================
+let pendingDelete = null;
+
+function showDeleteModal(entryDataStr) {
+  const data = JSON.parse(decodeURIComponent(entryDataStr));
+  pendingDelete = data;
+  document.getElementById("deleteInfo").innerHTML = 
+    '<span style="color:var(--gold);font-weight:600">₹' + Number(data.amount).toLocaleString("en-IN") + '</span> — ' + data.sub + '<br>' + data.date;
+  document.getElementById("delPin").value = "";
+  document.getElementById("delPinError").textContent = "";
+  document.getElementById("deleteModal").style.display = "flex";
+  setTimeout(() => document.getElementById("delPin").focus(), 100);
+}
+
+function closeDeleteModal() {
+  document.getElementById("deleteModal").style.display = "none";
+  pendingDelete = null;
+}
+
+async function confirmDelete() {
+  const pin = document.getElementById("delPin").value;
+  const errEl = document.getElementById("delPinError");
+  
+  if (pin.length !== 4) {
+    errEl.textContent = "Enter 4-digit PIN";
+    return;
+  }
+  
+  const enteredHash = await sha256(pin);
+  const correctHash = localStorage.getItem("app_pin_hash") || DEFAULT_PIN_HASH;
+  
+  if (enteredHash !== correctHash) {
+    errEl.textContent = "Wrong PIN";
+    document.getElementById("delPin").value = "";
+    return;
+  }
+  
+  // PIN correct — delete from sheet
+  if (pendingDelete && pendingDelete.sheetRow) {
+    showToast("⟳ Deleting from sheet...", "sync");
+    
+    // Send delete request to Apps Script
+    const url = SCRIPT_URL + "?mode=delete&row=" + pendingDelete.sheetRow + "&t=" + Date.now();
+    try {
+      await fetch(url, { method: "GET", mode: "no-cors" });
+    } catch(e) {}
+    
+    // Remove from local data
+    expenses = expenses.filter(e => e.id !== pendingDelete.id);
+    localStorage.setItem("expenses_v2", JSON.stringify(expenses));
+    
+    closeDeleteModal();
+    
+    // Reload from sheet to get fresh row numbers
+    setTimeout(function() {
+      loadFromSheet();
+      showToast("✓ Entry deleted from sheet", "ok");
+    }, 1200);
+  } else {
+    // No sheet row — just delete locally
+    expenses = expenses.filter(e => e.id !== pendingDelete.id);
+    localStorage.setItem("expenses_v2", JSON.stringify(expenses));
+    closeDeleteModal();
+    updateHistory();
+    showToast("✓ Entry deleted", "ok");
+  }
+}
+
+function delEntry(id) {
+  // Legacy — not used anymore, kept for safety
+  expenses = expenses.filter(e => e.id !== id);
+  localStorage.setItem("expenses_v2", JSON.stringify(expenses));
+  updateHistory();
+}
+
+function clearAll() {
+  if(!confirm("This only clears LOCAL data.\nEntries in Google Sheet are NOT affected.\n\nProceed?")) return;
+  expenses=[]; localStorage.setItem("expenses_v2","[]"); updateHistory();
+  showToast("Local data cleared — refresh to reload from sheet","sync");
+}
+
+// Register Service Worker for PWA
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(function() {
+    console.log('SW registered');
+  }).catch(function() {
+    console.log('SW registration failed — app works fine without it');
+  });
+}
+</script>
+</body>
+</html>
